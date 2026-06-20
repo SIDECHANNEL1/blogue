@@ -11,7 +11,7 @@ test.describe("Visual Regression Tests", () => {
 	});
 
 	test("about page screenshot", async ({ page }) => {
-		await page.goto("/about/", { waitUntil: "networkidle" });
+		await page.goto("/about/", { waitUntil: "load" });
 		await page.waitForFunction(() => document.fonts.ready, { timeout: 10000 });
 		await page.waitForTimeout(5000);
 		await expect(page).toHaveScreenshot("about.png", { timeout: 30000 });

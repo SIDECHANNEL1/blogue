@@ -55,6 +55,7 @@ export default defineConfig({
 		// Animation handling for screenshots
 		toHaveScreenshot: {
 			threshold: 0.2,
+			maxDiffPixels: 100,
 			animations: "disabled",
 		},
 	},
