@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 
 test.describe("Visual Regression Tests", () => {
 	test("homepage screenshot", async ({ page }) => {
-		await page.goto("/", { waitUntil: "networkidle" });
+		await page.goto("/", { waitUntil: "load" });
 		// Wait for fonts and styles to load completely
 		await page.waitForFunction(() => document.fonts.ready, { timeout: 10000 });
 		// Wait for CSS animations and layout stabilization
@@ -18,14 +18,14 @@ test.describe("Visual Regression Tests", () => {
 	});
 
 	test("archive page screenshot", async ({ page }) => {
-		await page.goto("/archive/", { waitUntil: "networkidle" });
+		await page.goto("/archive/", { waitUntil: "load" });
 		await page.waitForFunction(() => document.fonts.ready, { timeout: 10000 });
 		await page.waitForTimeout(5000);
 		await expect(page).toHaveScreenshot("archive.png", { timeout: 30000 });
 	});
 
 	test("blog post screenshot", async ({ page }) => {
-		await page.goto("/posts/2026-05-04-haunted-fail/", { waitUntil: "networkidle" });
+		await page.goto("/posts/2026-05-04-haunted-fail/", { waitUntil: "load" });
 		await page.waitForFunction(() => document.fonts.ready, { timeout: 10000 });
 		await page.waitForTimeout(5000);
 		await expect(page).toHaveScreenshot("blog-post.png", { timeout: 30000 });
@@ -34,14 +34,14 @@ test.describe("Visual Regression Tests", () => {
 	test("mobile homepage screenshot", async ({ page, browserName }) => {
 		// Test with mobile viewport
 		await page.setViewportSize({ width: 375, height: 667 });
-		await page.goto("/", { waitUntil: "networkidle" });
+		await page.goto("/", { waitUntil: "load" });
 		await page.waitForFunction(() => document.fonts.ready, { timeout: 10000 });
 		await page.waitForTimeout(5000);
 		await expect(page).toHaveScreenshot(`mobile-homepage-${browserName}.png`, { timeout: 30000 });
 	});
 
 	test("dark mode homepage screenshot", async ({ page }) => {
-		await page.goto("/", { waitUntil: "networkidle" });
+		await page.goto("/", { waitUntil: "load" });
 		// Enable dark mode
 		await page.evaluate(() => {
 			document.documentElement.classList.add("dark");
@@ -53,7 +53,7 @@ test.describe("Visual Regression Tests", () => {
 	});
 
 	test("navigation menu screenshot", async ({ page }) => {
-		await page.goto("/", { waitUntil: "networkidle" });
+		await page.goto("/", { waitUntil: "load" });
 		await page.waitForFunction(() => document.fonts.ready, { timeout: 10000 });
 
 		// Open navigation menu (for mobile view)
