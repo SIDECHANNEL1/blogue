@@ -26,7 +26,7 @@ import { remarkReadingTime } from "./src/plugins/remark-reading-time.mjs";
 
 // https://astro.build/config
 export default defineConfig({
-	site: "https://blogue.haunted.fail",
+	site: "https://blogue.h1ka.ru",
 	base: "/",
 	trailingSlash: "always",
 	i18n: {

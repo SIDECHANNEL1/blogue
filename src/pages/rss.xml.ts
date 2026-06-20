@@ -13,7 +13,7 @@ export async function GET(context: APIContext): Promise<Response> {
 	return rss({
 		title: siteConfig.title,
 		description: "A personal blog and portfolio of Hikaru.",
-		site: context.site ?? "https://haunted.fail",
+		site: context.site ?? "https://h1ka.ru",
 		items: blog.map((post) => {
 			const content = typeof post.body === "string" ? post.body : String(post.body || "");
 

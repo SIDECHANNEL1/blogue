@@ -1,4 +1,4 @@
-# haunted.fail/blogue
+# h1ka.ru/blogue
 
 Astro 6 blog. TypeScript + Svelte 5 + Tailwind v4. Japanese-first, English secondary.
 

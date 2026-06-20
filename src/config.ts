@@ -8,7 +8,7 @@ import type {
 import { LinkPreset } from "./types/config";
 
 export const siteConfig: SiteConfig = {
-	title: "haunted.fail",
+	title: "h1ka.ru",
 	lang: "ja",
 	themeColor: {
 		hue: 20,
