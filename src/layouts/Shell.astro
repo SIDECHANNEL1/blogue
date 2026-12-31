@@ -63,6 +63,7 @@ const otherLocaleHref = (() => {
 
 		<script is:inline>
 			(() => {
+				document.documentElement.classList.add("js");
 				const stored = localStorage.getItem("h-theme");
 				const theme = stored || (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
 				document.documentElement.setAttribute("data-theme", theme);
