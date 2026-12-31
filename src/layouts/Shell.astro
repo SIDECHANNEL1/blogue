@@ -1,0 +1,201 @@
+---
+import "@fontsource-variable/noto-sans-jp";
+import "@fontsource-variable/jetbrains-mono";
+import "@fontsource/instrument-serif";
+import "@fontsource/instrument-serif/400-italic.css";
+import "../styles/h1ka.css";
+import { siteConfig } from "../config";
+
+interface Props {
+	title?: string;
+	description?: string;
+	lang?: string;
+	ogImage?: string;
+	ogType?: "website" | "article";
+}
+
+const { title, description, lang = "ja", ogImage, ogType = "website" } = Astro.props;
+
+const pageTitle = title ? `${title} — ${siteConfig.title}` : siteConfig.title;
+const desc = description || "For offensive purpose only";
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const locale = Astro.url.pathname.startsWith("/en") ? "en" : "ja";
+const path = Astro.url.pathname;
+
+const nav = [
+	{ href: locale === "en" ? "/en/" : "/", label: locale === "en" ? "index" : "index", match: (p: string) => p === "/" || p === "/en/" },
+	{ href: locale === "en" ? "/en/archive/" : "/archive/", label: "archive", match: (p: string) => p.includes("/archive") },
+	{ href: locale === "en" ? "/en/about/" : "/about/", label: "about", match: (p: string) => p.includes("/about") },
+];
+
+const otherLocaleHref = (() => {
+	if (locale === "en") {
+		const stripped = path.replace(/^\/en/, "") || "/";
+		return stripped;
+	}
+	return path === "/" ? "/en/" : `/en${path}`;
+})();
+---
+
+<!doctype html>
+<html lang={lang} data-theme="dark">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>{pageTitle}</title>
+		<meta name="description" content={desc} />
+		<meta name="author" content="Hikaru" />
+		<link rel="canonical" href={canonical} />
+
+		<meta property="og:site_name" content={siteConfig.title} />
+		<meta property="og:url" content={canonical} />
+		<meta property="og:title" content={pageTitle} />
+		<meta property="og:description" content={desc} />
+		<meta property="og:type" content={ogType} />
+		{ogImage && <meta property="og:image" content={new URL(ogImage, Astro.site).href} />}
+		<meta name="twitter:card" content="summary_large_image" />
+		<meta name="twitter:title" content={pageTitle} />
+		<meta name="twitter:description" content={desc} />
+		{ogImage && <meta name="twitter:image" content={new URL(ogImage, Astro.site).href} />}
+
+		<link rel="alternate" type="application/rss+xml" title="h1ka.ru" href={new URL("/rss.xml", Astro.site)} />
+		<link rel="icon" href="/favicon.ico" sizes="any" />
+
+		<script is:inline>
+			(() => {
+				const stored = localStorage.getItem("h-theme");
+				const theme = stored || (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+				document.documentElement.setAttribute("data-theme", theme);
+			})();
+		</script>
+		<slot name="head" />
+	</head>
+
+	<body>
+		<div class="h-progress" aria-hidden="true"></div>
+
+		<aside class="h-rail" aria-hidden="true">
+			<div class="h-rail-mark"><b>h1ka.ru</b> — for offensive purpose only</div>
+			<div class="h-rail-scale">
+				<span>01</span>
+				<div class="h-rail-tick"></div>
+				<span>00</span>
+			</div>
+		</aside>
+
+		<div class="h-shell">
+			<header class="h-masthead">
+				<a class="h-brand" href={locale === "en" ? "/en/" : "/"}>
+					<b>h1ka</b><span>.ru</span>
+				</a>
+
+				<nav class="h-nav h-nav-wide" aria-label="Primary">
+					{nav.map((item) => (
+						<a href={item.href} aria-current={item.match(path) ? "page" : undefined}>{item.label}</a>
+					))}
+					<a href={otherLocaleHref} hreflang={locale === "en" ? "ja" : "en"}>{locale === "en" ? "ja" : "en"}</a>
+					<button class="h-icon-btn" id="h-theme-toggle" type="button" aria-label="Toggle colour theme">
+						<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+							<circle cx="12" cy="12" r="4.2"></circle>
+							<path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M18.8 5.2l-1.6 1.6M6.8 17.2l-1.6 1.6"></path>
+						</svg>
+					</button>
+				</nav>
+
+				<nav class="h-nav h-nav-mobile" aria-label="Primary">
+					{nav.map((item) => (
+						<a href={item.href} aria-current={item.match(path) ? "page" : undefined}>{item.label}</a>
+					))}
+					<button class="h-icon-btn" data-h-theme-toggle type="button" aria-label="Toggle colour theme">
+						<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+							<circle cx="12" cy="12" r="4.2"></circle>
+							<path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M18.8 5.2l-1.6 1.6M6.8 17.2l-1.6 1.6"></path>
+						</svg>
+					</button>
+					<a href={otherLocaleHref} hreflang={locale === "en" ? "ja" : "en"}>{locale === "en" ? "ja" : "en"}</a>
+				</nav>
+			</header>
+
+			<main class="h-main" id="h-main">
+				<slot />
+			</main>
+
+			<footer class="h-main">
+				<div class="h-colophon">
+					<p>
+						<span class="h-mark">●</span> h1ka.ru — © {new Date().getFullYear()} Hikaru. All rights reserved.
+					</p>
+					<nav aria-label="Elsewhere">
+						<a href="https://github.com/nonnil" target="_blank" rel="noopener">github</a>
+						<a href="mailto:supp@haunted.fail">mail</a>
+						<a href="/rss.xml">rss</a>
+						<a href="/sitemap-index.xml">sitemap</a>
+					</nav>
+				</div>
+			</footer>
+		</div>
+
+		<script>
+			const root = document.documentElement;
+
+			function toggleTheme() {
+				const next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
+				root.setAttribute("data-theme", next);
+				localStorage.setItem("h-theme", next);
+			}
+
+			document.querySelectorAll("#h-theme-toggle, [data-h-theme-toggle]").forEach((el) => {
+				el.addEventListener("click", toggleTheme);
+			});
+
+			function progress() {
+				const bar = document.querySelector(".h-progress") as HTMLElement | null;
+				if (!bar) return;
+				const max = document.documentElement.scrollHeight - window.innerHeight;
+				const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+				bar.style.setProperty("--h-progress", ratio.toFixed(4));
+			}
+
+			let io: IntersectionObserver | null = null;
+			function reveal() {
+				io?.disconnect();
+				const targets = document.querySelectorAll(".h-reveal:not(.is-in)");
+				if (!("IntersectionObserver" in window)) {
+					targets.forEach((t) => t.classList.add("is-in"));
+					return;
+				}
+				io = new IntersectionObserver(
+					(entries) => {
+						entries.forEach((entry) => {
+							if (entry.isIntersecting) {
+								entry.target.classList.add("is-in");
+								io?.unobserve(entry.target);
+							}
+						});
+					},
+					{ rootMargin: "0px 0px -8% 0px", threshold: 0.05 },
+				);
+				targets.forEach((t) => io?.observe(t));
+			}
+
+			function boot() {
+				progress();
+				reveal();
+			}
+
+			window.addEventListener("scroll", progress, { passive: true });
+			window.addEventListener("resize", progress);
+			boot();
+
+			// swup re-runs boot on client navigation when available
+			const onSwup = () => {
+				window.swup?.hooks.on("page:view", () => {
+					progress();
+					reveal();
+				});
+			};
+			if ((window as any).swup) onSwup();
+			else document.addEventListener("swup:enable", onSwup);
+		</script>
+	</body>
+</html>
