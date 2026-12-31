@@ -1,22 +1,9 @@
 ---
-import ArchivePanel from "@components/ArchivePanel.svelte";
-import I18nKey from "@i18n/i18nKey";
-import { i18n } from "@i18n/translation";
-import MainGridLayout from "@layouts/MainGridLayout.astro";
+import ArchiveView from "../../components/h1ka/ArchiveView.astro";
 import { getSortedPostsMetadata } from "../../utils/content-utils";
-import { getZennArticles, zennToArchivePost } from "../../utils/zenn-utils";
-import type { ArchivePost } from "@/types/archive";
+import type { ArchivePost } from "../../types/archive";
 
-const sortedPosts = await getSortedPostsMetadata("en");
-const zennArticles = await getZennArticles();
-const zennPosts = zennArticles.map(zennToArchivePost);
-
-// Combine existing posts and Zenn posts, then sort by date (newest first)
-const allPosts: ArchivePost[] = [...sortedPosts, ...zennPosts].sort(
-	(a, b) => b.data.published.getTime() - a.data.published.getTime(),
-);
+const posts = (await getSortedPostsMetadata("en")) as ArchivePost[];
 ---
 
-<MainGridLayout title={i18n(I18nKey.archive)}>
-    <ArchivePanel sortedPosts={allPosts} client:load></ArchivePanel>
-</MainGridLayout>
+<ArchiveView posts={posts} locale="en" />
