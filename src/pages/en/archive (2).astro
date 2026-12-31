@@ -1,0 +1,9 @@
+---
+import ArchiveView from "../../components/h1ka/ArchiveView.astro";
+import { getSortedPostsMetadata } from "../../utils/content-utils";
+import type { ArchivePost } from "../../types/archive";
+
+const posts = (await getSortedPostsMetadata("en")) as ArchivePost[];
+---
+
+<ArchiveView posts={posts} locale="en" />
