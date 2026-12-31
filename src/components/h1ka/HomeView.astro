@@ -1,0 +1,83 @@
+---
+import type { CollectionEntry } from "astro:content";
+import Shell from "../../layouts/Shell.astro";
+import EntryRow from "./EntryRow.astro";
+import Signal from "./Signal.astro";
+
+interface Props {
+	entries: CollectionEntry<"posts">[];
+	locale?: "ja" | "en";
+	pageNumber?: number;
+	totalPages?: number;
+	prevUrl?: string | null;
+	nextUrl?: string | null;
+}
+
+const { entries, locale = "ja", pageNumber = 1, totalPages = 1, prevUrl = null, nextUrl = null } = Astro.props;
+const isFirst = pageNumber === 1;
+const t = (ja: string, en: string) => (locale === "en" ? en : ja);
+
+const links = [
+	{ label: "github", href: "https://github.com/nonnil" },
+	{ label: "mail", href: "mailto:supp@haunted.fail" },
+	{ label: "telegram", href: "https://t.me/unittype" },
+];
+---
+
+<Shell lang={locale}>
+	{isFirst ? (
+		<section class="h-hero">
+			<p class="h-eyebrow">
+				<span>offensive research</span>
+				<i>●</i>
+				<span>tokyo</span>
+				<span>·</span>
+				<span>software</span>
+			</p>
+
+			<h1 class="h-name">
+				<span class="h-line"><span>Hikaru</span></span>
+			</h1>
+
+			<div class="h-statement">
+				<p>
+					{t(
+						"攻撃者の視点でソフトウェアを書く。BLE、ファームウェア、エージェント。",
+						"Writing software from the attacker's side. BLE, firmware, agents.",
+					)}
+				</p>
+			</div>
+
+			<Signal />
+
+			<ul class="h-links">
+				<li><a href="https://github.com/nonnil" target="_blank" rel="noopener">github <span>↗</span></a></li>
+				<li><a href="https://github.com/hauntedfail" target="_blank" rel="noopener">hauntedfail <span>↗</span></a></li>
+				<li><a href="mailto:supp@haunted.fail">supp@haunted.fail</a></li>
+			</ul>
+		</section>
+	) : (
+		<section class="h-post-head">
+			<p class="h-eyebrow"><span>index</span><i>●</i><span>page {pageNumber} / {totalPages}</span></p>
+			<h1 class="h-post-title">{t("すべての記事", "All entries")}</h1>
+		</section>
+	)}
+
+	<section class="h-section" style="border-top:0;padding-top:0">
+		<h2 class="h-section-label"><span>{t("index", "index")}</span><span>{entries.length} {t("件", "entries")}</span></h2>
+		{entries.length > 0 ? (
+			<ul class="h-index">
+				{entries.map((entry, i) => <EntryRow entry={entry} index={i} />)}
+			</ul>
+		) : (
+			<p class="h-empty">{t("まだ記事がありません。", "No entries yet.")}</p>
+		)}
+
+		{(prevUrl || nextUrl) && (
+			<nav class="h-pager" aria-label="Pagination">
+				{prevUrl ? <a href={prevUrl}>← {t("新しい記事", "newer")}</a> : <span aria-disabled="true">←</span>}
+				{nextUrl ? <a href={nextUrl}>{t("古い記事", "older")} →</a> : <span aria-disabled="true">→</span>}
+			</nav>
+		)}
+	</section>
+</Shell>

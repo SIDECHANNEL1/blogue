@@ -1,0 +1,31 @@
+---
+import { getEntry, render } from "astro:content";
+import Shell from "../../layouts/Shell.astro";
+import Markdown from "../misc/Markdown.astro";
+
+interface Props {
+	locale?: "ja" | "en";
+}
+
+const { locale = "ja" } = Astro.props;
+const t = (ja: string, en: string) => (locale === "en" ? en : ja);
+
+const about = await getEntry("spec", locale === "en" ? "en/about" : "about");
+if (!about) throw new Error("About page content not found");
+const { Content } = await render(about);
+---
+
+<Shell lang={locale} title={t("この人について", "About")}>
+	<section class="h-post-head">
+		<p class="h-eyebrow"><span>about</span><i>●</i><span>hikaru</span></p>
+		<h1 class="h-post-title">{t("この人について", "About")}</h1>
+	</section>
+
+	<div class="h-post-body">
+		<div class="h-prose">
+			<Markdown>
+				<Content />
+			</Markdown>
+		</div>
+	</div>
+</Shell>

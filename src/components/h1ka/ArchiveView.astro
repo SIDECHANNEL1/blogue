@@ -1,0 +1,52 @@
+---
+import Shell from "../../layouts/Shell.astro";
+import { getPostUrlById } from "../../utils/url-utils";
+import type { ArchivePost } from "../../types/archive";
+
+interface Props {
+	posts: ArchivePost[];
+	locale?: "ja" | "en";
+}
+
+const { posts, locale = "ja" } = Astro.props;
+const t = (ja: string, en: string) => (locale === "en" ? en : ja);
+
+const byYear = new Map<string, ArchivePost[]>();
+for (const post of posts) {
+	const year = String(new Date(post.data.published).getFullYear());
+	if (!byYear.has(year)) byYear.set(year, []);
+	byYear.get(year)!.push(post);
+}
+const years = [...byYear.keys()].sort((a, b) => Number(b) - Number(a));
+---
+
+<Shell lang={locale} title={t("アーカイブ", "Archive")}>
+	<section class="h-post-head">
+		<p class="h-eyebrow"><span>archive</span><i>●</i><span>{posts.length} {t("件", "entries")}</span></p>
+		<h1 class="h-post-title">{t("アーカイブ", "Archive")}</h1>
+	</section>
+
+	{years.map((year) => (
+		<section class="h-section">
+			<h2 class="h-section-label"><span>{year}</span><span>{byYear.get(year)!.length}</span></h2>
+			<ul class="h-index">
+				{byYear.get(year)!.map((post) => {
+					const d = new Date(post.data.published);
+					const iso = d.toISOString().slice(0, 10);
+					return (
+						<li class="h-entry h-reveal">
+							<a class="h-entry-link" href={getPostUrlById(post.id)}>
+								<span class="h-entry-date">{iso.replaceAll("-", ".")}</span>
+								<span><span class="h-entry-title">{post.data.title}</span></span>
+								<span class="h-entry-meta">
+									{(post.data.tags || []).slice(0, 3).map((tag) => <span>{tag}</span>)}
+								</span>
+								<span class="h-entry-arrow" aria-hidden="true">→</span>
+							</a>
+						</li>
+					);
+				})}
+			</ul>
+		</section>
+	))}
+</Shell>

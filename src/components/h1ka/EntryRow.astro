@@ -1,0 +1,37 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { render } from "astro:content";
+import { getPostUrlById } from "../../utils/url-utils";
+
+interface Props {
+	entry: CollectionEntry<"posts">;
+	index?: number;
+}
+
+const { entry, index = 0 } = Astro.props;
+
+const { remarkPluginFrontmatter } = await render(entry);
+
+const published = new Date(entry.data.published);
+const iso = published.toISOString().slice(0, 10);
+const [y, m, d] = iso.split("-");
+const date = `${y}.${m}.${d}`;
+const url = getPostUrlById(entry.id);
+const tags = (entry.data.tags || []).slice(0, 3);
+const description = entry.data.description || (remarkPluginFrontmatter as any).excerpt || "";
+---
+
+<li class="h-entry h-reveal" style={`transition-delay:${Math.min(index * 60, 480)}ms`}>
+	<a class="h-entry-link" href={url}>
+		<span class="h-entry-date">{date}</span>
+		<span>
+			<span class="h-entry-title">{entry.data.title}</span>
+			{description && <p class="h-entry-desc">{description}</p>}
+		</span>
+		<span class="h-entry-meta">
+			{tags.map((tag) => <span>{tag}</span>)}
+			{entry.data.category && <span>{entry.data.category}</span>}
+		</span>
+		<span class="h-entry-arrow" aria-hidden="true">→</span>
+	</a>
+</li>

@@ -1,0 +1,39 @@
+---
+// A measurement trace: deterministic, drawn once on load, then static.
+// It stands in for the "instrument" half of the identity — no decorative loop.
+const W = 1200;
+const H = 76;
+const N = 240;
+
+// deterministic pseudo-random walk (no Math.random: same trace every build)
+let seed = 129;
+const rand = () => {
+	seed = (seed * 1103515245 + 12345) % 2147483648;
+	return seed / 2147483648;
+};
+
+const points: [number, number][] = [];
+let y = H * 0.58;
+for (let i = 0; i <= N; i++) {
+	const t = i / N;
+	// low baseline hum + a couple of packet-like bursts
+	const hum = Math.sin(t * Math.PI * 6) * 2.2;
+	const burst =
+		(t > 0.18 && t < 0.24) || (t > 0.46 && t < 0.5) || (t > 0.72 && t < 0.75)
+			? (rand() - 0.5) * 34
+			: 0;
+	y = H * 0.58 + hum + burst + (rand() - 0.5) * 1.6;
+	points.push([t * W, Math.max(4, Math.min(H - 4, y))]);
+}
+const d = points.map(([x, py], i) => `${i === 0 ? "M" : "L"}${x.toFixed(1)} ${py.toFixed(1)}`).join(" ");
+const cursor = points[Math.round(N * 0.86)];
+---
+
+<div class="h-signal" aria-hidden="true">
+	<svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="presentation">
+		<path class="h-trace-ghost" d={d} transform={`translate(0 ${H * 0.28})`}></path>
+		<path class="h-trace" d={d}></path>
+		<circle class="h-cursor" cx={cursor[0]} cy={cursor[1]} r="3"></circle>
+	</svg>
+	<span class="h-signal-meta">ble · capture · 2.4ghz</span>
+</div>

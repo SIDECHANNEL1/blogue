@@ -1,0 +1,113 @@
+---
+import { render } from "astro:content";
+import type { CollectionEntry } from "astro:content";
+import Shell from "../../layouts/Shell.astro";
+import Markdown from "../misc/Markdown.astro";
+import { getPostUrlById } from "../../utils/url-utils";
+import { formatDateToYYYYMMDD } from "../../utils/date-utils";
+
+interface Props {
+	entry: CollectionEntry<"posts">;
+	locale?: "ja" | "en";
+}
+
+const { entry, locale = "ja" } = Astro.props;
+const t = (ja: string, en: string) => (locale === "en" ? en : ja);
+
+const { Content, headings } = await render(entry);
+const { remarkPluginFrontmatter } = await render(entry);
+
+const published = new Date(entry.data.published);
+const updated = entry.data.updated ? new Date(entry.data.updated) : null;
+const iso = published.toISOString().slice(0, 10);
+const date = `${iso.slice(0, 4)}.${iso.slice(5, 7)}.${iso.slice(8, 10)}`;
+
+const prevSlug = (entry.data as any).prevSlug as string | undefined;
+const prevTitle = (entry.data as any).prevTitle as string | undefined;
+const nextSlug = (entry.data as any).nextSlug as string | undefined;
+const nextTitle = (entry.data as any).nextTitle as string | undefined;
+
+const ogImageUrl = entry.data.ogImage || `/og/${entry.id}.png`;
+---
+
+<Shell
+	lang={locale}
+	title={entry.data.title}
+	description={entry.data.description}
+	ogType="article"
+	ogImage={ogImageUrl}
+>
+	<article>
+		<header class="h-post-head">
+			<p class="h-eyebrow">
+				<span>{entry.data.category || t("記録", "note")}</span>
+				<i>●</i>
+				<time datetime={iso}>{date}</time>
+				<span>·</span>
+				<span>{remarkPluginFrontmatter.minutes} {t("分", "min")}</span>
+			</p>
+			<h1 class="h-post-title">{entry.data.title}</h1>
+			{(entry.data.tags?.length || updated) && (
+				<p class="h-post-meta">
+					{entry.data.tags?.map((tag) => <a href={`/archive/?tag=${encodeURIComponent(tag)}`}>#{tag}</a>)}
+					{updated && <span>{t("更新", "updated")} {formatDateToYYYYMMDD(updated)}</span>}
+				</p>
+			)}
+		</header>
+
+		<div class="h-post-body">
+			<div class="h-prose" data-pagefind-body data-pagefind-meta="title">
+				<Markdown>
+					<Content />
+				</Markdown>
+			</div>
+		</div>
+
+		<nav class="h-post-nav" aria-label="Post navigation">
+			{prevSlug ? (
+				<a href={getPostUrlById(prevSlug)}>
+					<small>{t("前の記事", "newer")}</small>
+					<p>{prevTitle}</p>
+				</a>
+			) : (
+				<div class="is-empty"><small>{t("前の記事", "newer")}</small><p>—</p></div>
+			)}
+			{nextSlug ? (
+				<a href={getPostUrlById(nextSlug)}>
+					<small>{t("次の記事", "older")}</small>
+					<p>{nextTitle}</p>
+				</a>
+			) : (
+				<div class="is-empty"><small>{t("次の記事", "older")}</small><p>—</p></div>
+			)}
+		</nav>
+
+		<section class="h-comments">
+			<p class="h-section-label"><span>{t("コメント", "comments")}</span><span>giscus</span></p>
+			<div class="giscus"></div>
+		</section>
+	</article>
+</Shell>
+
+<script is:inline>
+	const giscusTheme = () => (document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark_dimmed");
+	const mount = () => {
+		const el = document.querySelector(".giscus");
+		if (!el || el.querySelector("script")) return;
+		const s = document.createElement("script");
+		s.src = "https://giscus.app/client.js";
+		s.async = true;
+		s.crossOrigin = "anonymous";
+		s.setAttribute("data-repo", "hauntedfail/blogue");
+		s.setAttribute("data-repo-id", "R_kgDOSTV26w");
+		s.setAttribute("data-category", "Announcements");
+		s.setAttribute("data-category-id", "DIC_kwDOSTV2684C8RM-");
+		s.setAttribute("data-mapping", "title");
+		s.setAttribute("data-reactions-enabled", "1");
+		s.setAttribute("data-input-position", "top");
+		s.setAttribute("data-theme", giscusTheme());
+		s.setAttribute("data-lang", document.documentElement.lang || "ja");
+		el.appendChild(s);
+	};
+	mount();
+</script>
