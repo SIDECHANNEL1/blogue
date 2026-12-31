@@ -981,14 +981,14 @@ body::before {
 	border-color: var(--h-teal);
 }
 
-/* reveal on scroll */
-.h-reveal {
+/* reveal on scroll — only hidden when JS is running */
+.js .h-reveal {
 	opacity: 0;
 	transform: translateY(16px);
 	transition: opacity 0.9s var(--h-ease), transform 0.9s var(--h-ease);
 }
 
-.h-reveal.is-in {
+.js .h-reveal.is-in {
 	opacity: 1;
 	transform: none;
 }
@@ -1038,7 +1038,7 @@ main.is-entering {
 	.h-signal .h-cursor {
 		opacity: 1;
 	}
-	.h-reveal {
+	.js .h-reveal {
 		opacity: 1;
 		transform: none;
 	}
